@@ -365,7 +365,9 @@ def test_station_records_several_screens_and_changes_them_live(tmp_path, ffmpeg_
         # Live addition: screen 2 comes back in a new file.
         again = station.add_monitor("s1", 2)
         assert _names([again]) == ["PC_A_screen2_part2.mp4"]
-        assert again["t0"] >= removed["t_end"]
+        # The last image of the first period lasts its whole time slot: the
+        # second period may begin inside it, never earlier.
+        assert again["t0"] >= removed["t_end"] - 1 / removed["fps"]
         state = station.recording_state()
         assert state["running"] and state["session"] == "s1" and state["monitors"] == [1, 2]
         assert len(state["screens"]) == 3
