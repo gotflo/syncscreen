@@ -1,0 +1,9 @@
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#program { width: 100vw; height: 100vh; object-fit: contain; display: block; }
+.overlay { position: fixed; top: 16px; left: 16px; display: flex; gap: 10px; align-items: center;
+  font: 600 16px/1 "Segoe UI", system-ui, sans-serif; color: #fff; }
+.overlay span { background: rgba(0, 0, 0, .6); border-radius: 6px; padding: 6px 10px; }
+.overlay .rec { background: #ef4444; letter-spacing: .06em; }
+.hidden { display: none; }
+body:not(:hover) .overlay { opacity: .65; }
+.overlay span:empty { display: none; }

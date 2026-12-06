@@ -1,0 +1,4 @@
+html, body { margin: 0; height: 100%; background: #000; color: #888; cursor: none; }
+body.on { background: #fff; }
+.hint { position: fixed; bottom: 16px; left: 0; right: 0; text-align: center; font: 14px "Segoe UI", system-ui, sans-serif; }
+body.on .hint { visibility: hidden; }

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyncScreen synchronization test</title>
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', filename='flash.css') }}?v={{ version }}">
+<script src="{{ url_for('static', filename='flash.js') }}?v={{ version }}" defer></script>
+</head>
+<body>
+<p class="hint" id="hint">Synchronization test. Keep this page full screen (double-click) on the recorded monitor. The screen turns white for a moment at each flash.</p>
+</body>
+</html>

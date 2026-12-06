@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Tools
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# SyncScreen data: recordings, keys and settings never belong in the repository
+recordings/
+key.txt
+peers.json
+host.json
+schedule.json
+schedule.json.bad
+*.mp4
+*.mkv
+*.flac
+session_journal.json
+tmp/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

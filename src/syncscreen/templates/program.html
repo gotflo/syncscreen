@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyncScreen program</title>
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', filename='program.css') }}?v={{ version }}">
+<script src="{{ url_for('static', filename='program.js') }}?v={{ version }}" defer></script>
+</head>
+<body>
+<img id="program" alt="Live program output" src="/api/control/program?width=1920&fps=15">
+<div class="overlay" id="overlay" aria-live="polite">
+  <span class="rec hidden" id="rec">REC</span>
+  <span id="who"></span>
+  <span id="clock"></span>
+</div>
+</body>
+</html>

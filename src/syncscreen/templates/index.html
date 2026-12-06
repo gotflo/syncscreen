@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>SyncScreen</title>
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}?v={{ version }}">
+<script src="{{ url_for('static', filename='app.js') }}?v={{ version }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<header class="topbar">
+  <div class="brand">
+    <span class="dot" aria-hidden="true"></span>
+    <h1>SyncScreen</h1>
+    <span class="version">v{{ version }}</span>
+  </div>
+  <div class="topbar-right">
+    <span class="live" id="live" role="status" aria-live="polite"><span class="live-dot" aria-hidden="true"></span><span id="liveText" data-i18n="connecting">Connecting</span></span>
+    <span class="host-badge hidden" id="hostBadge"></span>
+    <span class="this-station" id="thisStation"></span>
+    <a class="btn ghost" href="/program" target="_blank" rel="noopener" id="programLink" data-i18n="openProgram">Live program</a>
+    <button class="btn ghost" id="langBtn" type="button" aria-label="Langue / Language">FR</button>
+  </div>
+  <div class="recbar hidden" id="recBar" aria-hidden="true">
+    <span class="recbar-rec" data-i18n="recShort">REC</span>
+    <span class="recbar-time" id="recBarTime">00:00:00</span>
+    <span class="recbar-shown" id="recBarShown"></span>
+  </div>
+</header>
+
+<main id="main" class="container" tabindex="-1">
+  <div class="banner host hidden" id="hostBanner" role="status">
+    <div><p id="hostText"></p><p class="small" id="hostDetail"></p></div>
+    <div class="actions"><button class="btn" id="releaseHost" type="button"></button></div>
+  </div>
+
+  <div class="banner hidden" id="controlledBanner" role="status">
+    <div>
+      <p><span data-i18n="controlledBy">This PC is being recorded by the control room</span> <strong id="controller"></strong>.</p>
+      <p class="warn-text hidden" id="controllerSilent"></p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="markHere" type="button" data-i18n="marker">Marker</button>
+      <button class="btn primary" id="showThisPc" type="button" data-i18n="showThisPc">Show this PC in the video</button>
+      <button class="btn danger hidden" id="stopThisPc" type="button" data-i18n="stopThisPc">Stop the recording of this PC</button>
+    </div>
+  </div>
+
+  <div class="notice-line hidden" id="noticeLine" role="status">
+    <p id="noticeText"></p>
+    <button class="btn small ghost" id="noticeClose" type="button" data-i18n="close">Close</button>
+  </div>
+
+  <section class="panel record" id="recordPanel" aria-labelledby="recordTitle">
+    <h2 id="recordTitle" class="visually-hidden" data-i18n="recording">Recording</h2>
+    <button class="record-btn" id="recordBtn" type="button" aria-describedby="statusText">
+      <span class="record-icon" aria-hidden="true"></span>
+      <span class="record-label" id="recordLabel" data-i18n="start">Start</span>
+    </button>
+    <div class="record-info">
+      <div class="timer-row">
+        <div class="timer" id="timer" data-i18n-aria="duration" aria-label="Duration">00:00:00</div>
+        <button class="btn" id="markerBtn" type="button" disabled><span aria-hidden="true">&#9873;</span> <span data-i18n="marker">Marker</span></button>
+        <button class="btn" id="syncTestBtn" type="button" disabled data-i18n="syncTest">Test sync</button>
+        <a class="small" href="/flash" target="_blank" rel="noopener" data-i18n="flashPage">Flash page</a>
+      </div>
+      <p class="status" id="statusText" role="status" aria-live="polite" data-i18n="readyToRecord">Ready to record</p>
+      <div class="progress hidden" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="progressFill"></div></div>
+      <ol class="switches" id="switches" data-i18n-aria="switchList" aria-label="Switches"></ol>
+      <div class="settings-row">
+        <label class="setting"><span data-i18n="quality">Quality</span>
+          <select id="quality"></select></label>
+        <label class="setting"><span data-i18n="cursor">Mouse pointer</span>
+          <select id="cursor">
+            <option value="shown" data-i18n="cursor_shown">Shown</option>
+            <option value="hidden" data-i18n="cursor_hidden">Hidden</option>
+          </select></label>
+        <label class="setting"><span data-i18n="director">Automatic director</span>
+          <select id="directorMode">
+            <option value="off" data-i18n="director_off">Off</option>
+            <option value="suggest" data-i18n="director_suggest">Suggest</option>
+            <option value="auto" data-i18n="director_auto">Automatic</option>
+          </select></label>
+      </div>
+      <p class="hint hidden" id="qualityHint" data-i18n="quality_max_hint"></p>
+      <p class="hint hidden" id="cursorHint" data-i18n="cursor_hidden_hint"></p>
+      <div class="suggestion hidden" id="suggestion" role="status">
+        <span id="suggestionText"></span>
+        <button class="btn small primary" id="acceptSuggestion" type="button" data-i18n="accept">Accept</button>
+      </div>
+    </div>
+  </section>
+
+  <details class="panel schedule hidden" id="schedulePanel">
+    <summary><span data-i18n="scheduleTitle">Scheduled recordings</span> <span class="muted small" id="scheduleNext"></span></summary>
+    <p class="status warn hidden" id="scheduleError" role="alert"></p>
+    <ul class="schedule-list" id="scheduleList"></ul>
+    <form class="schedule-form" id="scheduleForm" autocomplete="off">
+      <label class="setting"><span data-i18n="scheduleName">Name</span><input id="schedName" maxlength="80"></label>
+      <label class="setting"><span data-i18n="scheduleStart">Start</span><input id="schedStart" type="datetime-local" required></label>
+      <label class="setting"><span data-i18n="scheduleDuration">Duration (minutes)</span><input id="schedDuration" type="number" min="1" max="1440" step="1" value="30" required></label>
+      <label class="setting"><span data-i18n="scheduleRepeat">Repeat</span>
+        <select id="schedRepeat">
+          <option value="once" data-i18n="repeat_once">Once</option>
+          <option value="day" data-i18n="repeat_day">Every day</option>
+          <option value="week" data-i18n="repeat_week">Some days of the week</option>
+        </select></label>
+      <fieldset class="days hidden" id="schedDays"><legend class="visually-hidden" data-i18n="scheduleDays">Days</legend></fieldset>
+      <p class="small schedule-note" data-i18n="scheduleScreens">The screens ticked below are the ones recorded.</p>
+      <button class="btn primary" type="submit" data-i18n="scheduleAdd">Schedule</button>
+    </form>
+    <ol class="history" id="scheduleHistory"></ol>
+  </details>
+
+  <details class="panel assistant hidden" id="assistantPanel">
+    <summary><span data-i18n="assistantTitle">Assistant</span> <span class="muted small" data-i18n="assistantHint">Control the recording in plain language</span></summary>
+    <p class="small muted" id="assistantPrivacy"></p>
+    <div class="local-ai hidden" id="localAi">
+      <p class="local-ai-text" id="localAiText"></p>
+      <div class="local-ai-row hidden" id="localAiInstall">
+        <button class="btn small primary" type="button" id="localAiBtn"></button>
+        <select class="local-ai-model" id="localAiModel" data-i18n-aria="localAiOther" aria-label="Other size"></select>
+      </div>
+      <div class="local-ai-progress hidden" id="localAiProgress">
+        <span class="small" id="localAiStep"></span>
+        <div class="progress" id="localAiBar" role="progressbar" aria-labelledby="localAiStep" aria-valuemin="0" aria-valuemax="100"><div id="localAiFill"></div></div>
+      </div>
+      <p class="warn-text hidden" id="localAiError" role="alert"></p>
+      <p class="small" id="localAiNote" data-i18n="localAiNote">Ollama keeps the model on this PC, not in SyncScreen. Nothing leaves the PC.</p>
+    </div>
+    <details class="small assistant-setup hidden" id="assistantSetup">
+      <summary data-i18n="installHint">How to install a model</summary>
+      <p id="assistantSetupText"></p>
+    </details>
+    <ol class="chat" id="chat" aria-live="polite"></ol>
+    <form class="chat-form" id="chatForm" autocomplete="off">
+      <label class="visually-hidden" for="chatInput" data-i18n="assistantLabel">Message to the assistant</label>
+      <input id="chatInput" data-i18n-placeholder="assistantPlaceholder" placeholder="e.g. start recording and show PC 2">
+      <button class="btn hidden" type="button" id="micBtn" data-i18n-aria="dictate" aria-label="Dictate" aria-pressed="false">&#127908;</button>
+      <button class="btn primary" type="submit" id="chatSend" data-i18n="send">Send</button>
+      <button class="btn ghost" type="button" id="chatReset" data-i18n="newChat">New chat</button>
+    </form>
+  </details>
+
+  <section class="area" id="sourcesArea" aria-labelledby="sourcesTitle">
+    <div class="section-head">
+      <h2 id="sourcesTitle" data-i18n="sources">Screens in the recording</h2>
+      <p class="hint" id="sourcesHint" data-i18n="sourcesHint">The screen framed in red is the one in the video. Click a screen or press its number to switch.</p>
+    </div>
+    <p class="stale-line hidden" id="staleLine" role="status"></p>
+    <div class="grid" id="sources" aria-live="off"></div>
+    <p class="empty-line hidden" id="noSources" data-i18n="noSources">No screen chosen: tick at least one screen below.</p>
+    <div class="controller-summary hidden" id="controllerSummary" role="status">
+      <p id="controllerSummaryText"></p>
+      <p class="small" id="controllerSince"></p>
+    </div>
+  </section>
+
+  <section class="area" id="stationsArea" aria-labelledby="stationsTitle">
+    <div class="section-head">
+      <h2 id="stationsTitle" data-i18n="stations">PCs and screens</h2>
+      <p class="hint" data-i18n="stationsHint">Tick the screens to record.</p>
+    </div>
+    <div class="stations" id="stations"></div>
+    <details class="add-panel" id="addPanel">
+      <summary data-i18n="addTitle">Add another PC (optional)</summary>
+      <ol class="steps">
+        <li data-i18n="addStep1">Install and start SyncScreen on the other PC.</li>
+        <li><span data-i18n="addStep2">Copy the key file (key.txt) of this PC to the other PC's data folder.</span>
+          <span class="key-file hidden" id="keyFile"><span class="small" data-i18n="keyFile">Key file of this PC:</span> <code id="keyPath"></code>
+            <button class="btn small hidden" type="button" id="openKeyFolder" data-i18n="openKeyFolder">Open the key folder</button></span></li>
+        <li data-i18n="addStep3">Enter its IP address below, or search the network.</li>
+      </ol>
+      <form class="add" id="addForm" autocomplete="off">
+        <label class="visually-hidden" for="address" data-i18n="addressLabel">Address of another PC</label>
+        <input id="address" name="address" inputmode="url" data-i18n-placeholder="addressPlaceholder" placeholder="IP address of another PC (e.g. 192.168.1.20)">
+        <button class="btn primary" type="submit" data-i18n="add">Add</button>
+        <button class="btn" type="button" id="discoverBtn" data-i18n="search">Search the network</button>
+      </form>
+      <div class="found" id="found" aria-live="polite"></div>
+    </details>
+  </section>
+
+  <section aria-labelledby="sessionsTitle">
+    <h2 id="sessionsTitle" data-i18n="sessions">Recordings on this PC</h2>
+    <p class="host-videos hidden" id="hostVideos"><span id="hostVideosText"></span> <a id="hostVideosLink" target="_blank" rel="noopener" data-i18n="openHostPage">Open the host page</a></p>
+    <div class="list" id="sessions"><p class="muted" data-i18n="noRecording">No recording yet</p></div>
+  </section>
+</main>
+
+<dialog id="dialog" aria-labelledby="dialogText" aria-describedby="dialogDetail">
+  <form method="dialog">
+    <p id="dialogText"></p>
+    <p class="small hidden" id="dialogDetail"></p>
+    <div class="dialog-actions">
+      <button class="btn" value="cancel" id="dialogCancel">Cancel</button>
+      <button class="btn danger" value="ok" id="dialogOk">Confirm</button>
+    </div>
+  </form>
+</dialog>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

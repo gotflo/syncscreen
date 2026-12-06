@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use SyncScreen in your research, please cite it as below."
+title: "SyncScreen: synchronized multi-PC, multi-screen recording with live switching and frame-accurate assembly"
+type: software
+authors:
+  - name: "The SyncScreen contributors"
+license: MIT
+repository-code: "https://github.com/gotflo/syncscreen"
+url: "https://github.com/gotflo/syncscreen"
+version: 0.1.0
+date-released: 2026-12-06
+keywords:
+  - screen recording
+  - synchronization
+  - multi-PC
+  - human factors
+  - lab streaming layer
+  - research software
+abstract: >-
+  SyncScreen records any set of screens on any set of networked PCs at native
+  resolution (up to 4K), measures and corrects the clock offset and drift of
+  every PC during the session, lets an operator switch the shown screen live,
+  and assembles a frame-accurate final video while keeping every full-length
+  recording for non-destructive re-editing. It publishes frame timestamps and
+  event markers on the Lab Streaming Layer and can verify synchronization
+  end to end with screen flashes.
