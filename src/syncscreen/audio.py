@@ -371,8 +371,10 @@ class _SyntheticRecorder:
         index = np.arange(self._sample, self._sample + count)
         self._sample += count
         tone = 0.05 * np.sin(2 * np.pi * self.frequency * index / self.rate)
-        # A beep in the first 50 ms of every second of the station clock.
+        # A beep in the first 50 ms of every second of the station clock. Its
+        # phase follows that clock too: the beeps of two sources at the same
+        # instant add up in a mix, they never cancel out.
         instants = clock.from_perf(now) - (count - 1 - np.arange(count)) / self.rate
-        beep = (instants % 1.0) < 0.05
-        tone = np.where(beep, 0.5 * np.sin(2 * np.pi * 1000 * index / self.rate), tone)
+        within = instants % 1.0
+        tone = np.where(within < 0.05, 0.5 * np.sin(2 * np.pi * 1000 * within), tone)
         return np.repeat(tone.astype(np.float32)[:, None], self.channels, axis=1)

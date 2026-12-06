@@ -267,22 +267,26 @@ def test_final_video_sound_in_sync(live_session):
     s = live_session
     summary = s["summary"]
     start, duration = summary["video_start"], summary["video_duration"]
-    expected: dict[int, float] = {}
-    cut = []
+    places = []  # where a beep may start in the final video
+    whole: set[int] = set()  # seconds with a whole beep well inside the video
+    sounds = []
     for x in summary["sounds"].values():
         t0, t_end = x["t0_station"], x["t_end_station"]
         shift_start, shift_end = x["t0"] - t0, x["t_end"] - t_end
+        sounds.append((x["file"], round(x["t0"] - start, 4), round(x["t_end"] - start, 4),
+                       round(shift_start * 1000, 3), x["corrections"]))
         if t0 % 1.0 < 0.05:  # the file starts inside a beep: that one is cut
-            cut.append(x["t0"] - start)
-        for k in range(math.ceil(t0), math.floor(t_end - 0.05) + 1):
+            places.append(x["t0"] - start)
+        for k in range(math.ceil(t0), math.floor(t_end) + 1):
             at = k - start + shift_start + (shift_end - shift_start) * (k - t0) / (t_end - t0)
-            if 0.01 < at < duration - 0.06:
-                expected[k] = min(expected.get(k, at), at)
+            places.append(at)
+            if k + 0.05 <= t_end and 0.01 < at < duration - 0.06:
+                whole.add(k)
     beeps = beep_times(s["folder"] / "final.mp4")
-    assert len(beeps) >= len(expected) >= 4
-    places = [*expected.values(), *cut]
+    detail = {"sounds": sounds, "beeps": beeps, "places": sorted(places)}
+    assert len(beeps) >= len(whole) >= 4, detail
     errors_ms = [min(abs(b - e) for e in places) * 1000 for b in beeps]
-    assert max(errors_ms) < 1, (errors_ms, beeps, sorted(places))
+    assert max(errors_ms) < 1, (errors_ms, detail)
 
 
 def test_station_b_kept_its_own_recordings(live_session):
