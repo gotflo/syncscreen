@@ -7,7 +7,6 @@ import types as pytypes
 from dataclasses import dataclass, field
 from typing import Any
 
-import anyio
 import pytest
 
 from ai_fakes import FakeHttp, FakeRoom
@@ -124,6 +123,7 @@ def fake_mcp(monkeypatch):
 
 
 def test_server_handlers(http, fake_mcp):
+    anyio = pytest.importorskip("anyio")
     serve_toolbox(http, Toolbox(FakeRoom()))
     server = build_server(SyncScreenClient(port=http.port))
     assert server.name == "syncscreen" and "get_state" in server.instructions
