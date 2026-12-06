@@ -1018,7 +1018,7 @@ function renderSession() {
   $('syncTestBtn').disabled = !recording || remote || Boolean(s && s.validating);
   const events = s ? [
     ...s.switches.map((x) => ({ seconds: x.seconds, text: x.source ? sourceLabel(x.source) : x.name, mark: false })),
-    ...(s.markers || []).map((m) => ({ seconds: m.seconds, text: `⚑ ${m.label}`, mark: true })),
+    ...(s.markers || []).map((m) => ({ seconds: m.seconds, text: `${t('marker')} · ${m.label}`, mark: true })),
   ].sort((a, b) => a.seconds - b.seconds).slice(-30) : [];
   const key = JSON.stringify(events);
   if (key !== switchesKey) {
